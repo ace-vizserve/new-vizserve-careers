@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { industry_list } from "@/app/constants";
 import Link from "next/link";
+import { faceHref } from "@/lib/candidate-files";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DragDropContext,
@@ -120,7 +121,7 @@ const ALL_COLUMNS: ColumnDef[] = [
         {a.face_image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={a.face_image_url}
+            src={faceHref(a.id)}
             alt=""
             className="w-12 h-12 rounded-full object-cover border border-slate-200 flex-shrink-0 shadow-sm"
           />

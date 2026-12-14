@@ -29,6 +29,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { renderResumePageOneToPng } from "./lib/render-pdf-page";
+import { faceHref, resumeHref } from "@/lib/candidate-files";
 import { ShareToGuestDialog } from "@/components/ShareToGuestButton";
 import { createClient } from "@/lib/client";
 
@@ -619,7 +620,7 @@ function DroppedModal({
                   {app.face_image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={app.face_image_url}
+                      src={faceHref(app.id)}
                       alt=""
                       className="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-slate-200"
                     />
@@ -754,7 +755,7 @@ function ArchivedModal({
                   {app.face_image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={app.face_image_url}
+                      src={faceHref(app.id)}
                       alt=""
                       className="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-slate-200"
                     />
@@ -943,7 +944,7 @@ export default function JobPipelinePage() {
           // Render page 1 of the PDF to a PNG here in the browser. pdfjs
           // runs natively in browsers, so this sidesteps all the Node /
           // Turbopack / Windows pdfjs-in-server headaches.
-          const pngBlob = await renderResumePageOneToPng(app.resume_url);
+          const pngBlob = await renderResumePageOneToPng(resumeHref(app.id));
           if (cancelled) return;
 
           const formData = new FormData();
@@ -1326,7 +1327,7 @@ export default function JobPipelinePage() {
                                   {app.face_image_url ? (
                                     // eslint-disable-next-line @next/next/no-img-element
                                     <img
-                                      src={app.face_image_url}
+                                      src={faceHref(app.id)}
                                       alt=""
                                       className="w-14 h-14 rounded-full object-cover flex-shrink-0 border border-slate-200 shadow-sm"
                                     />

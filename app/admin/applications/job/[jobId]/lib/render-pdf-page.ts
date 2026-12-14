@@ -6,7 +6,8 @@
  * browser (where it was designed to run) is trivial: the worker loads from a
  * CDN, the page renders to a <canvas>, and we hand the PNG to our API.
  *
- * The PDF is fetched by the browser directly from the public Supabase bucket.
+ * The PDF is fetched through /api/applications/<id>/resume, which redirects
+ * to a short-lived signed Supabase URL.
  */
 
 // Lazy-import pdfjs so it's only pulled into the client bundle when

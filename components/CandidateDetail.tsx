@@ -1,6 +1,7 @@
 import { industry_list } from "@/app/constants";
 import { ArrowLeft, FileText, Linkedin } from "lucide-react";
 import Link from "next/link";
+import { resumeHref } from "@/lib/candidate-files";
 
 /**
  * Read-only candidate / application view. Shared by the HR application
@@ -102,7 +103,7 @@ export function CandidateDetail({
               </a>
             )}
             {app.resume_url && (
-              <a href={app.resume_url} target="_blank" rel="noopener noreferrer"
+              <a href={resumeHref(app.id)} target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-600 hover:border-[#4258A5] hover:text-[#4258A5] transition-all">
                 <FileText className="w-3.5 h-3.5" /> Open Resume New tab
               </a>
@@ -259,7 +260,7 @@ export function CandidateDetail({
       <div className="w-[45%] flex-shrink-0 border-l border-slate-200 bg-slate-100 flex flex-col">
         {app.resume_url ? (
           <iframe
-            src={app.resume_url}
+            src={resumeHref(app.id)}
             className="w-full flex-1"
             title="Resume"
           />

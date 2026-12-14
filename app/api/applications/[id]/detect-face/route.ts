@@ -2,14 +2,17 @@ import { createClient } from "@/lib/server";
 import { NextResponse } from "next/server";
 import { detectFaceFromImage } from "@/lib/face-detection";
 import { hasAppAccess } from "@/lib/app-access";
+import { createAdminClient } from "@/lib/server-admin";
+import { CANDIDATE_BUCKET, faceHref } from "@/lib/candidate-files";
 
 // Force Node.js runtime — sharp is a native module.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Face thumbnails live inside the existing resume bucket under a `faces/`
-// folder, so we don't need a second bucket or separate RLS policies.
-const FACE_BUCKET = "candidate-resume";
+// Face thumbnails live inside the resume bucket under a `faces/` folder.
+// The bucket is private: we store the object path and serve the image
+// through /api/applications/<id>/face (signed link).
+const FACE_BUCKET = CANDIDATE_BUCKET;
 const FACE_FOLDER = "faces";
 
 /**
@@ -17,9 +20,10 @@ const FACE_FOLDER = "faces";
  * the applicant's resume PDF (client-side rendering avoids all pdfjs-in-Node
  * headaches). Expects multipart/form-data with a `page_image` file field.
  *
- * Uploads the cropped face to the `candidate-faces` bucket and saves the
- * public URL to `applications.face_image_url`. Idempotent: if the face is
- * already set, returns it without re-running detection.
+ * Uploads the cropped face to `candidate-resume/faces/` and saves the object
+ * path to `applications.face_image_url`. Responds with the access-checked
+ * `/api/applications/<id>/face` link. Idempotent: if the face is already
+ * set, returns it without re-running detection.
  */
 export async function POST(
   req: Request,
@@ -49,7 +53,7 @@ export async function POST(
 
     // Already has a face → return existing URL, don't burn Roboflow credits
     if (app.face_image_url) {
-      return NextResponse.json({ face_image_url: app.face_image_url, cached: true });
+      return NextResponse.json({ face_image_url: faceHref(id), cached: true });
     }
 
     // Expect the client to have rendered page 1 of the PDF and uploaded it
@@ -72,8 +76,9 @@ export async function POST(
 
     // Upload the cropped JPEG under `faces/<app_id>-<timestamp>.jpg`
     const filename = `${FACE_FOLDER}/${id}-${Date.now()}.jpg`;
-    const { error: uploadError } = await supabase.storage
-      .from(FACE_BUCKET)
+    // Service role: the bucket keeps no write policy for signed-in users.
+    const { error: uploadError } = await createAdminClient()
+      .storage.from(FACE_BUCKET)
       .upload(filename, result.buffer, {
         contentType: "image/jpeg",
         upsert: true,
@@ -87,14 +92,10 @@ export async function POST(
       );
     }
 
-    const {
-      data: { publicUrl },
-    } = supabase.storage.from(FACE_BUCKET).getPublicUrl(filename);
-
     // Persist to the application row
     const { error: updateError } = await supabase
       .from("applications")
-      .update({ face_image_url: publicUrl })
+      .update({ face_image_url: filename })
       .eq("id", id);
 
     if (updateError) {
@@ -105,7 +106,7 @@ export async function POST(
       );
     }
 
-    return NextResponse.json({ face_image_url: publicUrl, cached: false });
+    return NextResponse.json({ face_image_url: faceHref(id), cached: false });
   } catch (err: any) {
     console.error("[detect-face] unexpected error:", err);
     return NextResponse.json(

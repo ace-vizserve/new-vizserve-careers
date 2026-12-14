@@ -2,6 +2,7 @@ import { createClient } from "@/lib/server";
 import { createAdminClient } from "@/lib/server-admin";
 import { NextResponse } from "next/server";
 import { hasAppAccess } from "@/lib/app-access";
+import { toStoragePath } from "@/lib/candidate-files";
 
 export async function POST(req: Request) {
   try {
@@ -18,6 +19,18 @@ export async function POST(req: Request) {
 
     if (!jobId) {
       return NextResponse.json({ error: "Missing jobId" }, { status: 400 });
+    }
+
+    // ── Resume: keep only the object path inside the bucket ──
+    // The browser uploads to `uploads/<uuid>/<file>` and sends back a URL;
+    // we store the path so the file can only be opened via a signed link.
+    let resumePath = "";
+    if (appData.resume) {
+      const path = toStoragePath(appData.resume);
+      if (!path || !path.startsWith("uploads/")) {
+        return NextResponse.json({ error: "Invalid resume upload" }, { status: 400 });
+      }
+      resumePath = path;
     }
 
     // ── Duplicate check ──────────────────────────────────────
@@ -46,7 +59,7 @@ export async function POST(req: Request) {
         linkedin:                 appData.linkedin                 ?? "",
         industries:               appData.industries               ?? [],
         years_of_experience:      appData.years_of_experience      ?? "",
-        resume_url:               appData.resume                   ?? "",
+        resume_url:               resumePath,
         is_referred:              Boolean(appData.is_referred),
         referrer_name:            appData.referrer_name            ?? "",
         referrer_email:           appData.referrer_email           ?? "",
