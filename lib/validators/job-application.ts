@@ -133,7 +133,7 @@ export const jobApplicationSchema = z
 
     full_name: requiredText("Full name is required"),
     preferredname: requiredText("Preferred name is required"),
-    residentialstatus: residentialStatusEnum,
+    residentialstatus: z.union([z.literal(""), residentialStatusEnum]).default(""),
     nationalities: requiredText("Nationality is required"),
     birth_date: requiredText("Date of birth is required"),
     placeofbirth: requiredText("Place of birth is required"),

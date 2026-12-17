@@ -1559,7 +1559,6 @@ export default function JobApplicationPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {renderFieldBlock(getField("full_name", "Full Name"))}
                     {renderFieldBlock(getField("preferredname", "Preferred Name"))}
-                    {renderFieldBlock(getField("residentialstatus", "Residential Status"))}
                     {renderFieldBlock(getField("nationalities", "Nationality"))}
                     {renderFieldBlock(getField("birth_date", "Date of Birth"))}
                     {renderFieldBlock(getField("placeofbirth", "Place of Birth"))}
